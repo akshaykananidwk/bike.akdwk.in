@@ -98,13 +98,19 @@ class VehicleController extends Controller
         if ($rating['count'] > 0) {
             $ld['aggregateRating'] = ['@type' => 'AggregateRating', 'ratingValue' => $rating['avg'], 'reviewCount' => $rating['count']];
         }
-        $meta = '<meta name="description" content="' . e(strip_tags((string)$vehicle['description'])) . '">'
-            . '<meta property="og:title" content="' . e($vehicle['name']) . '">'
-            . '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_UNICODE) . '</script>';
+        $sym = setting('currency_symbol', '₹');
+        $dayPrice = $sym . number_format((float)$vehicle['price_day'], 0);
+        $about = trim(preg_replace('/\s+/', ' ', strip_tags((string)$vehicle['description'])));
+        $metaDesc = "{$vehicle['name']} on rent in Dwarka at {$dayPrice} per day"
+            . ((float)$vehicle['price_hour'] > 0 ? ' (' . $sym . number_format((float)$vehicle['price_hour'], 0) . '/hour)' : '')
+            . '. Pickup near Dwarkadhish Temple. Book online in 2 minutes.'
+            . ($about !== '' ? ' ' . mb_substr($about, 0, 80) : '');
+        $meta = '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_UNICODE) . '</script>';
 
         return $this->view('front/vehicle_detail', [
-            'title'   => $vehicle['name'] . ' on rent in Dwarka — ' . setting('site_name', 'Dwarka Rental'),
+            'title'   => $vehicle['name'] . ' on Rent in Dwarka @ ' . $dayPrice . '/Day — ' . setting('site_name', 'Dwarka Rental'),
             'meta'    => $meta,
+            'metaDesc' => $metaDesc,
             'vehicle' => $vehicle,
             'images'  => $images,
             'rating'  => $rating,

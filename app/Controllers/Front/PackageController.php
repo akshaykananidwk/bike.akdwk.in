@@ -27,7 +27,7 @@ class PackageController extends Controller
 
         return $this->view('front/packages', [
             'title'    => 'Dwarka Darshan Packages & Taxi Tours — ' . setting('site_name', 'Dwarka Rental'),
-            'meta'     => '<meta name="description" content="Book Dwarka darshan packages, Dwarka to Somnath taxi, Beyt Dwarka &amp; Nageshwar tours and Jamnagar airport transfers at fixed prices. Car with driver, fuel and tolls included.">',
+            'metaDesc' => 'Book Dwarka darshan packages, Dwarka to Somnath taxi, Beyt Dwarka & Nageshwar tours and Jamnagar airport transfers at fixed prices. Car with driver, fuel and tolls included.',
             'packages' => $packages,
             'type'     => $type,
         ], 'front');
@@ -47,9 +47,8 @@ class PackageController extends Controller
             [$pkg['id']]
         );
 
-        $meta = '<meta name="description" content="'
-            . e(($pkg['short_desc'] ?: $pkg['name']) . ' — book online at a fixed price. Car with driver, fuel and tolls included.')
-            . '">';
+        $metaDesc = ($pkg['short_desc'] ?: $pkg['name']) . ' — book online at a fixed price. Car with driver, fuel and tolls included.';
+        $meta = '';
         $ld = [
             '@context' => 'https://schema.org', '@type' => 'Product',
             'name' => $pkg['name'], 'description' => strip_tags((string)$pkg['short_desc']),
@@ -63,6 +62,7 @@ class PackageController extends Controller
         return $this->view('front/package_detail', [
             'title'   => $pkg['name'] . ' — ' . money($pkg['price']) . ' | ' . setting('site_name', 'Dwarka Rental'),
             'meta'    => $meta,
+            'metaDesc' => $metaDesc,
             'pkg'     => $pkg,
             'reviews' => $reviews,
             'rating'  => $rating,

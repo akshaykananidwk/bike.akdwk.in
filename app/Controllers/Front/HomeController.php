@@ -25,7 +25,7 @@ class HomeController extends Controller
             : [];
 
         return $this->view('front/home', [
-            'title'        => setting('site_name', 'Dwarka Rental') . ' — Bike, Car, Taxi & Tempo Rental in Dwarka',
+            'title'        => 'Bike, Scooty & Activa on Rent in Dwarka — Car, Taxi | ' . setting('site_name', 'Dwarka Rental'),
             'categories'   => $categories,
             'vehicles'     => $vehicles,
             'packages'     => $packages,

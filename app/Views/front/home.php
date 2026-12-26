@@ -195,6 +195,7 @@ $siteName = setting('site_name', 'Dwarka Rental');
           // Internal links to SEO landing pages (service in location).
           $popular = [
             'bike-rental-in-dwarka'=>'Bike rental in Dwarka','scooty-rental-in-dwarka'=>'Scooty on rent Dwarka',
+            'activa-rental-in-dwarka'=>'Activa on rent Dwarka',
             'car-rental-in-dwarka'=>'Car rental Dwarka','taxi-service-in-dwarka'=>'Taxi service Dwarka',
             'cab-booking-in-dwarka'=>'Cab booking Dwarka','car-with-driver-in-dwarka'=>'Car with driver',
             'tempo-traveller-in-dwarka'=>'Tempo traveller Dwarka','self-drive-car-in-dwarka'=>'Self-drive car',

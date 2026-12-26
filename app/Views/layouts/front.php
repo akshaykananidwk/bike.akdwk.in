@@ -6,10 +6,18 @@ $primary   = setting('primary_color', '#0d6efd');
 $secondary = setting('secondary_color', '#20c997');
 $siteName  = setting('site_name', 'Dwarka Rental');
 $refShop   = Session::get('ref_shop_name');
-$desc      = 'Book a bike, scooty, Activa, self-drive car, taxi, cab or tempo traveller in Dwarka. Instant online booking, verified vehicles, lowest price, doorstep pickup near Dwarkadhish Temple, Gomti Ghat, Beyt Dwarka, Nageshwar & Okha. Dwarka darshan taxi, Dwarka to Somnath cab, one-way & round-trip.';
+$desc      = $metaDesc ?? 'Book a bike, scooty, Activa, self-drive car, taxi, cab or tempo traveller in Dwarka. Instant online booking, verified vehicles, lowest price, doorstep pickup near Dwarkadhish Temple, Gomti Ghat, Beyt Dwarka, Nageshwar & Okha. Dwarka darshan taxi, Dwarka to Somnath cab, one-way & round-trip.';
 $keywords  = 'bike rent in dwarka, bike rental dwarka, rent bike near me, bike on rent, two wheeler rental dwarka, scooty rent dwarka, scooter on rent dwarka, activa on rent dwarka, car rental dwarka, car on rent dwarka, self drive car dwarka, self drive car rental near me, taxi in dwarka, taxi booking dwarka, dwarka taxi service, cab booking dwarka, online cab dwarka, car with driver dwarka, tempo traveller dwarka, tempo traveller on rent, tempo booking dwarka, bus rental dwarka, 12 seater tempo, 17 seater tempo traveller, dwarka darshan taxi, dwarka darshan by car, dwarka local sightseeing taxi, dwarka to somnath taxi, dwarka to somnath cab, dwarka to okha taxi, dwarka to beyt dwarka, dwarka to nageshwar, dwarka to rajkot taxi, dwarka to jamnagar cab, dwarka to porbandar taxi, dwarka to ahmedabad cab, dwarka airport taxi, jamnagar to dwarka taxi, dwarka railway station taxi, one way taxi dwarka, round trip taxi dwarka, outstation cab dwarka, cheap taxi dwarka, best car rental dwarka, cycle rental dwarka, bike hire dwarka, two wheeler hire, vehicle rental dwarka, devbhoomi dwarka vehicle rental, rent a car dwarka, rent a bike dwarka, book taxi online dwarka, dwarkadhish temple, gomti ghat, beyt dwarka, nageshwar jyotirlinga, okha, mithapur, rukmini temple';
 $showSplash = $splash ?? false;
 $baseUrl   = rtrim(setting('site_url', '') ?: guess_base_url(), '/');
+// Canonical = clean path (tracking params like ?utm_/?ref never create duplicate URLs).
+$reqPath   = (string)(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
+$canonical = $baseUrl . $reqPath;
+if ($reqPath === '/vehicles' && preg_match('/^[a-z0-9-]+$/', (string)($_GET['category'] ?? ''))) {
+    $canonical .= '?category=' . $_GET['category'];
+}
+// Booking / payment / account screens are useless in Google — keep them out of the index.
+$robots    = $robots ?? (preg_match('#^/(book|pay|payment|checkout|booking|my-bookings|review|otp|s)(/|$)#', $reqPath) ? 'noindex, follow' : 'index, follow, max-image-preview:large');
 ?>
 <!doctype html>
 <html lang="<?= e(Lang::locale()) ?>">
@@ -22,10 +30,11 @@ $baseUrl   = rtrim(setting('site_url', '') ?: guess_base_url(), '/');
 <title><?= e($title ?? ($siteName . ' — Bike, Scooty & Car Rental in Dwarka')) ?></title>
 <meta name="description" content="<?= e($desc) ?>">
 <meta name="keywords" content="<?= e($keywords) ?>">
-<meta name="robots" content="index, follow">
-<link rel="canonical" href="<?= e($baseUrl . ($_SERVER['REQUEST_URI'] ?? '/')) ?>">
+<meta name="robots" content="<?= e($robots) ?>">
+<link rel="canonical" href="<?= e($canonical) ?>">
 <!-- Open Graph / social -->
 <meta property="og:type" content="website">
+<meta property="og:url" content="<?= e($canonical) ?>">
 <meta property="og:site_name" content="<?= e($siteName) ?>">
 <meta property="og:title" content="<?= e($title ?? $siteName) ?>">
 <meta property="og:description" content="<?= e($desc) ?>">
@@ -36,6 +45,7 @@ $baseUrl   = rtrim(setting('site_url', '') ?: guess_base_url(), '/');
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":["AutoRental","TaxiService","LocalBusiness"],"name":<?= json_encode($siteName) ?>,"image":<?= json_encode(setting('logo') ? upload_url(setting('logo')) : '') ?>,"url":<?= json_encode($baseUrl) ?>,"telephone":<?= json_encode(setting('contact_mobile', '')) ?>,"priceRange":"₹₹","areaServed":["Dwarka","Devbhoomi Dwarka","Beyt Dwarka","Okha","Nageshwar","Gujarat"],"makesOffer":["Bike rental","Scooty rental","Activa on rent","Self-drive car rental","Taxi service","Cab booking","Tempo traveller booking","Cycle rental","Dwarka darshan taxi"],"address":{"@type":"PostalAddress","addressLocality":"Dwarka","addressRegion":"Gujarat","postalCode":"361335","addressCountry":"IN"},"geo":{"@type":"GeoCoordinates","latitude":22.2394,"longitude":68.9678},"openingHours":"Mo-Su 06:00-23:00"}
 </script>
+<?php if (empty($pageHasFaq)): /* pages with their own FAQ schema skip the generic one */ ?>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"How can I rent a bike or scooty in Dwarka?","acceptedAnswer":{"@type":"Answer","text":"Choose a bike, scooty or Activa on <?= e($siteName) ?>, pick your dates, upload your driving licence and pay online. Pickup is available near Dwarkadhish Temple, Gomti Ghat and the bus stand."}},
@@ -44,6 +54,7 @@ $baseUrl   = rtrim(setting('site_url', '') ?: guess_base_url(), '/');
 {"@type":"Question","name":"Which documents are required?","acceptedAnswer":{"@type":"Answer","text":"A valid driving licence is required for self-drive bikes and cars. Carry a government ID (Aadhaar) for verification."}}
 ]}
 </script>
+<?php endif; ?>
 <link rel="manifest" href="<?= e(base_url('/manifest.webmanifest')) ?>">
 <!-- Self-hosted assets (fast, no CDN dependency, works offline via PWA) -->
 <link href="<?= e(asset('css/bootstrap.min.css')) ?>" rel="stylesheet">
